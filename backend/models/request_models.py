@@ -14,6 +14,7 @@ class ResearchRequest(BaseModel):
     depth: Optional[str] = Field(default="standard", description="Research depth: 'quick' | 'standard' | 'deep'")
     generate_presentation: Optional[bool] = Field(default=True, description="Whether to generate a PPTX file")
     generate_pdf: Optional[bool] = Field(default=True, description="Whether to generate a PDF report")
+    conversation_id: Optional[str] = Field(None, description="Optional conversation ID to save results to")
 
     model_config = {
         "json_schema_extra": {
@@ -22,6 +23,7 @@ class ResearchRequest(BaseModel):
                 "depth": "standard",
                 "generate_presentation": True,
                 "generate_pdf": True,
+                "conversation_id": None,
             }
         }
     }

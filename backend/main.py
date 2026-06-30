@@ -16,6 +16,8 @@ from loguru import logger
 import uvicorn
 
 from routes.research_routes import router as research_router
+from routes.conversation_routes import router as conversation_router
+from services.db_service import MongoDBService
 
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -50,7 +52,21 @@ async def lifespan(app: FastAPI):
     logger.info(f"MongoDB URI    : {os.getenv('MONGO_URI', 'Not configured')}")
     logger.info(f"ChromaDB       : {os.getenv('CHROMA_HOST', 'localhost')}:{os.getenv('CHROMA_PORT', 8000)}")
 
+    # Initialize MongoDB
+    try:
+        await MongoDBService.connect()
+        logger.info("✓ MongoDB connected successfully")
+    except Exception as e:
+        logger.warning(f"⚠ MongoDB connection failed: {e}. Conversation history will not be available.")
+
     yield  # Application runs here
+
+    # Cleanup on shutdown
+    try:
+        await MongoDBService.disconnect()
+        logger.info("✓ MongoDB disconnected")
+    except Exception as e:
+        logger.error(f"Error disconnecting MongoDB: {e}")
 
     logger.info("ResearchOS shutting down. Goodbye.")
 
@@ -82,6 +98,7 @@ app.add_middleware(
 
 # ── Routes ─────────────────────────────────────────────────────────────
 app.include_router(research_router)
+app.include_router(conversation_router)
 
 
 # ── Global exception handler ──────────────────────────────────────────

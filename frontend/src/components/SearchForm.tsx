@@ -63,3 +63,4 @@ export function SearchForm({ onSubmit, loading }: Props) {
     </form>
   );
 }
+

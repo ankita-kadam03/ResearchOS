@@ -45,16 +45,21 @@ class TavilySearchTool:
         Returns:
             Dict with keys: answer, results (list of sources), query
         """
-        logger.info(f"[Tavily] Searching: '{query}' | depth={search_depth} | max={max_results}")
-        response = self.client.search(
-            query=query,
-            search_depth=search_depth,
-            max_results=max_results,
-            include_answer=include_answer,
-            include_raw_content=include_raw_content,
-        )
-        logger.info(f"[Tavily] Got {len(response.get('results', []))} results.")
-        return response
+        logger.info(f"[Tavily] Searching: '{query[:100]}...' | depth={search_depth} | max={max_results}")
+        
+        try:
+            response = self.client.search(
+                query=query,
+                search_depth=search_depth,
+                max_results=max_results,
+                include_answer=include_answer,
+                include_raw_content=include_raw_content,
+            )
+            logger.info(f"[Tavily] Got {len(response.get('results', []))} results.")
+            return response
+        except Exception as e:
+            logger.error(f"[Tavily] Search failed for query: '{query[:100]}...' | Error: {str(e)}")
+            raise
 
     def extract_sources(self, tavily_response: Dict[str, Any]) -> List[Dict[str, str]]:
         """
